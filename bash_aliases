@@ -20,19 +20,30 @@ alias lsblk='lsblk -e 7'
 
 # work on advent of code, eh
 aoc() {
-  local year=$(date +%Y)
+  local year
+  year=$(date +%Y)
   local day=
   local mkdir=no
-  if [ $(date +%m) = 12 ]; then
+  if [ "$(date +%m)" = 12 ]; then
     # AOC has 12 days since 2025
-    if [ $(date +%d) -le 12 ]; then
+    if [ "$(date +%d)" -le 12 ]; then
         day=day$(date +%d)
         mkdir=yes
     fi
   else
     year=$((year - 1))
   fi
-  if [[ $1 == 20[0-9][0-9] ]]; then
+  if [[ $1 == https://adventofcode.com/20[0-9][0-9]/day/* ]]; then
+    year=${1#https://adventofcode.com/}
+    year=${year%%/*}
+    day=${1#https://adventofcode.com/*/day/}
+    day=${day%%[#/]*}
+    shift
+  elif [[ $1 == https://adventofcode.com/20[0-9][0-9] ]]; then
+    year=${1#https://adventofcode.com/}
+    year=${year%%/*}
+    shift
+  elif [[ $1 == 20[0-9][0-9] ]]; then
     year=$1
     day=
     mkdir=no
@@ -51,10 +62,10 @@ aoc() {
   if [ -n "$day" ]; then
     dir=$dir/$day
   fi
-  if [ $mkdir = yes ] && ! [ -d $dir ]; then
-    mkdir -p $dir
+  if [ $mkdir = yes ] && ! [ -d "$dir" ]; then
+    mkdir -p "$dir"
   fi
-  cd $dir || return 1
+  cd "$dir" || return 1
 }
 
 
@@ -63,7 +74,8 @@ aoc() {
 # and I do a lot of cd ..; ls; cd next-thing-alphabetically
 #
 next-project() {
-    local where="$(python3 -c "
+    local where
+    where="$(python3 -c "
 import os, pathlib, sys
 here = pathlib.Path(os.getenv('PWD')).absolute()
 basedir = pathlib.Path('~/projects').expanduser()
@@ -85,7 +97,7 @@ except IndexError:
  ")"
     if [ -n "$where" ]; then
         echo "+ cd $where"
-        cd "$where"
+        cd "$where" || return 1
     fi
 }
 
