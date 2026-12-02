@@ -38,6 +38,11 @@ aoc() {
     year=${year%%/*}
     day=${1#https://adventofcode.com/*/day/}
     day=${day%%[#/]*}
+    if [[ $day == [0-9] ]]; then
+      day=day0$1
+    else
+      day=day$1
+    fi
     shift
   elif [[ $1 == https://adventofcode.com/20[0-9][0-9] ]]; then
     year=${1#https://adventofcode.com/}
